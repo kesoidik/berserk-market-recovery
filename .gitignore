@@ -1,18 +1,10 @@
+# Local dependencies
 node_modules/
+
+# Never publish local environment files or credentials.
 .env
 .env.*
 !.env.example
-data/
-backup*/
-**/backup*/
-*.sqlite
-*.sqlite-*
-*.db
-*.db-*
-*.bak
-*.bak.*
-*.backup
-*.backup.*
-*.before-*
-*.security-backup*
-*.log
+
+# Recovery data and SQLite snapshots are intentionally trackable.
+# Review their contents before committing to this public repository.
