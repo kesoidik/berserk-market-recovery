@@ -95,7 +95,7 @@ foreach ($VolumeName in $VolumeNames) {
 # Generate one random 256-bit key, kept only in the local PRIVATE folder.
 New-Item -ItemType Directory -Force -Path $PrivateRoot, $ArchivesRoot, $PartsRoot | Out-Null
 if (-not (Test-Path -LiteralPath $KeyPath)) {
-    $KeyGenerator = "require('fs').writeFileSync(process.argv[1],require('crypto').randomBytes(32).toString('base64')+'\\n',{flag:'wx'})"
+    $KeyGenerator = "require('fs').writeFileSync(process.argv[1],require('crypto').randomBytes(32).toString('base64')+'\n',{flag:'wx'})"
     & node -e $KeyGenerator $KeyPath
     if ($LASTEXITCODE -ne 0) { throw 'Не удалось создать локальный ключ шифрования.' }
 }
