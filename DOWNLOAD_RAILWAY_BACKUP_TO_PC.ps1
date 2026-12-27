@@ -59,15 +59,41 @@ if ($LASTEXITCODE -ne 0) {
 
 foreach ($Volume in $Volumes) {
     $Destination = Join-Path $DataRoot $Volume.Name
-    New-Item -ItemType Directory -Force -Path $Destination | Out-Null
-
     Write-Host ""
     Write-Host "Downloading volume: $($Volume.Name)" -ForegroundColor Cyan
     Write-Host "This may take a while for large folders."
 
-    & railway volume --service $Volume.ServiceId --environment $EnvironmentId --project $ProjectId files --volume $Volume.Id download / $Destination --concurrency 1 --overwrite
-    if ($LASTEXITCODE -ne 0) {
-        throw "Download failed for volume '$($Volume.Name)'. The downloaded files were left in place for inspection."
+    # Do NOT create $Destination before the download. Railway CLI treats an
+    # existing local directory as a container for the remote basename; "/" has
+    # no basename, so the target must not exist when downloading the volume root.
+    $MaxAttempts = 4
+    $DownloadSucceeded = $false
+
+    for ($Attempt = 1; $Attempt -le $MaxAttempts; $Attempt++) {
+        if (Test-Path -LiteralPath $Destination) {
+            # This path is unique to this run and contains only an incomplete
+            # attempt from this script, so it is safe to remove before retrying.
+            Remove-Item -LiteralPath $Destination -Recurse -Force
+        }
+
+        Write-Host "Download attempt $Attempt of $MaxAttempts..."
+        & railway volume --service $Volume.ServiceId --environment $EnvironmentId --project $ProjectId files --volume $Volume.Id download / $Destination --concurrency 1 --overwrite
+        $DownloadExitCode = $LASTEXITCODE
+
+        if ($DownloadExitCode -eq 0) {
+            $DownloadSucceeded = $true
+            break
+        }
+
+        if ($Attempt -lt $MaxAttempts) {
+            $DelaySeconds = [Math]::Min(10 * $Attempt, 30)
+            Write-Warning "Railway download failed (exit $DownloadExitCode). Retrying in $DelaySeconds seconds..."
+            Start-Sleep -Seconds $DelaySeconds
+        }
+    }
+
+    if (-not $DownloadSucceeded) {
+        throw "Download failed for volume '$($Volume.Name)' after $MaxAttempts attempts. Railway was not modified."
     }
 
     $ManifestPath = Join-Path $Destination "SHA256-MANIFEST.csv"
