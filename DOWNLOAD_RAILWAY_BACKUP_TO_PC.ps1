@@ -65,7 +65,7 @@ foreach ($Volume in $Volumes) {
     Write-Host "Downloading volume: $($Volume.Name)" -ForegroundColor Cyan
     Write-Host "This may take a while for large folders."
 
-    & railway --service $Volume.ServiceId --environment $EnvironmentId volume files --volume $Volume.Id download / $Destination --concurrency 1 --overwrite
+    & railway volume --service $Volume.ServiceId --environment $EnvironmentId --project $ProjectId --volume $Volume.Id files download / $Destination --concurrency 1 --overwrite
     if ($LASTEXITCODE -ne 0) {
         throw "Download failed for volume '$($Volume.Name)'. The downloaded files were left in place for inspection."
     }
@@ -93,7 +93,7 @@ foreach ($Service in $Services) {
     Write-Host ""
     Write-Host "Exporting Railway variables locally for $($Service.Name)..."
 
-    $VariableOutput = & railway --service $Service.Id --environment $EnvironmentId variable list --json 2>&1
+    $VariableOutput = & railway variable list --service $Service.Id --environment $EnvironmentId --project $ProjectId --json 2>&1
     if ($LASTEXITCODE -eq 0) {
         $VariableOutput | Out-File -LiteralPath $VariablePath -Encoding utf8
         Write-Host "Saved variable export to PRIVATE folder." -ForegroundColor Green
