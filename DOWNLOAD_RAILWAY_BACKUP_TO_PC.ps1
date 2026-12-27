@@ -9,10 +9,12 @@ $Volumes = @(
     @{
         Name = "berserk-market-data"
         Id = "7750e3b6-2c37-4cd2-914b-1d3bc993e4ac"
+        ServiceId = "9aada62f-3a1a-4bb9-a99e-5387faef1848"
     },
     @{
         Name = "continuwuity-volume"
         Id = "030de6c8-3208-4e72-a4e2-9f8f82fcc36d"
+        ServiceId = "335a4d14-1beb-4b06-b000-8efc657155b8"
     }
 )
 
@@ -63,7 +65,7 @@ foreach ($Volume in $Volumes) {
     Write-Host "Downloading volume: $($Volume.Name)" -ForegroundColor Cyan
     Write-Host "This may take a while for large folders."
 
-    & railway volume files --volume $Volume.Id download / $Destination --concurrency 1 --project $ProjectId --environment $EnvironmentId
+    & railway --service $Volume.ServiceId --environment $EnvironmentId volume files --volume $Volume.Id download / $Destination --concurrency 1 --overwrite
     if ($LASTEXITCODE -ne 0) {
         throw "Download failed for volume '$($Volume.Name)'. The downloaded files were left in place for inspection."
     }
@@ -91,7 +93,7 @@ foreach ($Service in $Services) {
     Write-Host ""
     Write-Host "Exporting Railway variables locally for $($Service.Name)..."
 
-    $VariableOutput = & railway variable list --service $Service.Id --environment $EnvironmentId --project $ProjectId --json 2>&1
+    $VariableOutput = & railway --service $Service.Id --environment $EnvironmentId variable list --json 2>&1
     if ($LASTEXITCODE -eq 0) {
         $VariableOutput | Out-File -LiteralPath $VariablePath -Encoding utf8
         Write-Host "Saved variable export to PRIVATE folder." -ForegroundColor Green
