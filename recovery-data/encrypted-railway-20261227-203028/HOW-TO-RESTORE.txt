@@ -1,0 +1,4 @@
+﻿The repository contains encrypted backup parts only.
+The AES-256 key remains on the original PC in PRIVATE-RAILWAY-VARIABLES/railway-backup-aes256.key.
+Do not publish that key or the PRIVATE-RAILWAY-VARIABLES directory.
+To restore, concatenate each volume's parts in numeric order, decrypt using AES-256-GCM and the local key, then extract the resulting tar.gz.

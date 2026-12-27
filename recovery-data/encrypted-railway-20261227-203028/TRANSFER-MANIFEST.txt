@@ -1,0 +1,29 @@
+﻿Berserk Market encrypted Railway volume export
+Created: 2026-12-27 20:30:39 +03:00
+Local source folder: C:\Users\Admin\Desktop\Berserk-Market-Recovery-20261227-042738
+Encryption: AES-256-GCM; compressed with tar.gz before encryption
+Encrypted format: BMRECV1 + 12-byte IV + ciphertext + 16-byte GCM tag
+Chunk size: 80 MiB
+The encryption key and PRIVATE-RAILWAY-VARIABLES were NOT uploaded.
+Restore: concatenate each volume parts in numeric order, decrypt with the local key, then extract tar.gz.
+
+VOLUME: berserk-market-data
+Files: 6
+Source bytes: 16028568
+Tar bytes: 8225967
+Tar SHA256: 6a5a9d16bc3a696393b15c04d0ee47162c156cc56a3f632151d1af6c61dfa7ea
+Encrypted bytes: 8226002
+Encrypted SHA256: d97786ccaf2db8a7894e339a558bd44502cb1414df4d1e02f2c8034757c7f4c1
+Parts: 1
+berserk-market-data.part-001.bin | 8226002 bytes | SHA256 d97786ccaf2db8a7894e339a558bd44502cb1414df4d1e02f2c8034757c7f4c1
+
+VOLUME: continuwuity-volume
+Files: 203
+Source bytes: 3245156
+Tar bytes: 384626
+Tar SHA256: 5801647719d5e42fd3fcaf822a4fdfbaf7c96d966a9c431cc322856513673dac
+Encrypted bytes: 384661
+Encrypted SHA256: 3462ab4e7d8bd0040fd1f0caa8ab143248a086f47e39bf2fc3da341f6b6a9029
+Parts: 1
+continuwuity-volume.part-001.bin | 384661 bytes | SHA256 3462ab4e7d8bd0040fd1f0caa8ab143248a086f47e39bf2fc3da341f6b6a9029
+
