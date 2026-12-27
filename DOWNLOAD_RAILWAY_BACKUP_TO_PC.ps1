@@ -65,7 +65,7 @@ foreach ($Volume in $Volumes) {
     Write-Host "Downloading volume: $($Volume.Name)" -ForegroundColor Cyan
     Write-Host "This may take a while for large folders."
 
-    & railway volume --service $Volume.ServiceId --environment $EnvironmentId --project $ProjectId --volume $Volume.Id files download / $Destination --concurrency 1 --overwrite
+    & railway volume --service $Volume.ServiceId --environment $EnvironmentId --project $ProjectId files --volume $Volume.Id download / $Destination --concurrency 1 --overwrite
     if ($LASTEXITCODE -ne 0) {
         throw "Download failed for volume '$($Volume.Name)'. The downloaded files were left in place for inspection."
     }
