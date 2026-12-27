@@ -1,0 +1,62 @@
+name: Import Berserk Market recovery data
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/import-recovery-data.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout recovery repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Clone source snapshot repository
+        run: |
+          git clone --depth 1 https://github.com/kesoidik/fffast-.git /tmp/fffast
+          test -f /tmp/fffast/berserk-recovery-cli/berserk-market-snapshot-20261226.sqlite
+          test -f /tmp/fffast/continuwuity-backup-20261226/backups/meta/1
+
+      - name: Copy all snapshot files
+        run: |
+          mkdir -p recovery-data
+          cp -a /tmp/fffast/berserk-recovery-cli recovery-data/
+          cp -a /tmp/fffast/continuwuity-backup-20261226 recovery-data/
+          echo "Copied files:"
+          find recovery-data -type f | sort
+          echo "File count:"
+          find recovery-data -type f | wc -l
+          echo "Total bytes:"
+          du -sb recovery-data
+
+      - name: Write import manifest
+        run: |
+          cat > recovery-data/IMPORT-SOURCE.txt <<'EOF'
+          Source repository: https://github.com/kesoidik/fffast-
+          Source branch: main
+          Imported directories:
+          - berserk-recovery-cli (SQLite snapshot and accompanying files)
+          - continuwuity-backup-20261226 (Matrix / Continuwuity RocksDB backup)
+          Imported from the source repository without modifying it.
+          EOF
+
+      - name: Commit and push copied data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add recovery-data
+          if git diff --cached --quiet; then
+            echo "No new recovery data to import."
+            exit 0
+          fi
+          git commit -m "Import Berserk Market and Continuwuity recovery data"
+          git push origin HEAD:main
